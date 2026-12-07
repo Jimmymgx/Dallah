@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dallah Pharma design system</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,450;6..72,500&display=swap">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="components.css">
+  <style>
+    .sg h2.h3 { margin-bottom: var(--s-6); padding-top: var(--s-12); }
+    .sw { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s-4); }
+    .sw div { border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; font: 400 var(--fs-xs)/1.4 var(--font-mono); }
+    .sw i { display: block; height: 64px; }
+    .sw span { display: block; padding: var(--s-2) var(--s-3); }
+    .demo { display: flex; flex-wrap: wrap; gap: var(--s-4); align-items: center; padding: var(--s-6); border: 1px solid var(--line); border-radius: var(--r-lg); }
+    .demo--dark { background: var(--pine-900); border-color: transparent; }
+    table { border-collapse: collapse; font-size: var(--fs-sm); }
+    td, th { text-align: left; padding: var(--s-2) var(--s-4) var(--s-2) 0; border-bottom: 1px solid var(--line); }
+  </style>
+</head>
+<body class="sg">
+  <main class="container" style="padding-block:64px">
+    <p class="eyebrow">Dallah Pharma</p>
+    <h1 class="display">Design system</h1>
+    <p class="lead text-2 measure" style="margin-top:16px">Tokens in <code>tokens.css</code>, components in <code>components.css</code>. See <code>BRAND.md</code> for rationale.</p>
+
+    <h2 class="h3">Colour</h2>
+    <div class="sw">
+      <div><i style="background:#063d21"></i><span>pine-900 #063D21<br>brand, dark surface</span></div>
+      <div><i style="background:#0a4a29"></i><span>pine-800 #0A4A29<br>hover on dark</span></div>
+      <div><i style="background:#04301a"></i><span>pine-950 #04301A<br>footer</span></div>
+      <div><i style="background:#f68d35"></i><span>orange-500 #F68D35<br>buttons, marks</span></div>
+      <div><i style="background:#a94f08"></i><span>orange-700 #A94F08<br>orange text on light</span></div>
+      <div><i style="background:#0f1a14"></i><span>ink-900 #0F1A14<br>text</span></div>
+      <div><i style="background:#4a5650"></i><span>slate-600 #4A5650<br>secondary text</span></div>
+      <div><i style="background:#f3f6f4"></i><span>mist-50 #F3F6F4<br>alt section</span></div>
+    </div>
+    <p class="text-2" style="margin-top:16px">Contrast: white on pine-900 12.4:1; orange-500 on pine-900 5.2:1; ink on orange-500 7.5:1; orange-700 on mist-50 5.1:1. Orange-500 on white is 2.4:1 and must not be used for text.</p>
+
+    <h2 class="h3">Type</h2>
+    <div class="demo" style="display:block">
+      <p class="display">Delivering pharmaceutical excellence</p>
+      <p class="h2" style="margin-top:16px">Saudi pharmaceutical expertise</p>
+      <p class="h3" style="margin-top:16px">Pharmaceutical manufacturing</p>
+      <p class="lead" style="margin-top:16px">Lead paragraph, IBM Plex Sans 20/31.</p>
+      <p style="margin-top:12px">Body, IBM Plex Sans 17/27. SFDA-GMP-certified in-house factory producing generic medicines, nutritional supplements and cosmetics.</p>
+      <p class="news__meta" style="margin-top:12px;font:400 var(--fs-xs)/1.3 var(--font-mono);color:var(--text-2)">MONO LABEL · 12 NOVEMBER 2026</p>
+    </div>
+
+    <h2 class="h3">Buttons and links</h2>
+    <div class="demo">
+      <a class="btn btn--primary" href="#">Primary</a>
+      <a class="btn btn--secondary" href="#">Secondary</a>
+      <a class="link-arrow" href="#">Text link <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 3.5 13.5 8 9 12.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
+    </div>
+    <div class="demo demo--dark" style="margin-top:16px">
+      <a class="btn btn--primary" href="#">Primary</a>
+      <a class="btn btn--secondary" href="#" style="color:#fff;border-color:rgb(255 255 255 / .5)">Secondary</a>
+    </div>
+
+    <h2 class="h3">Spec label (signature)</h2>
+    <div class="spec" style="--cols:3">
+      <div class="spec__item"><span class="spec__key">CERTIFICATION</span><span class="spec__val">SFDA-GMP<small>Renewed September 2026</small></span></div>
+      <div class="spec__item"><span class="spec__key">FACILITY</span><span class="spec__val">Riyadh<small>Kingdom of Saudi Arabia</small></span></div>
+      <div class="spec__item"><span class="spec__key">AGENCIES</span><span class="spec__val">6<small>Global partners</small></span></div>
+    </div>
+
+    <h2 class="h3">Row list</h2>
+    <ul class="row-list">
+      <li class="row-list__item"><h3 class="row-list__title"><a href="#">Distribution</a></h3><p class="text-2">Nationwide network serving pharmacies and hospitals.</p><a class="link-arrow" href="#">Learn more</a></li>
+    </ul>
+
+    <h2 class="h3">Spacing and shape</h2>
+    <table>
+      <tr><th>Spacing (4px grid)</th><td>4 8 12 16 20 24 32 40 48 64 80 96 128</td></tr>
+      <tr><th>Radius</th><td>4 (sm) · 8 (md, controls) · 12 (lg, panels)</td></tr>
+      <tr><th>Motion</th><td>140 / 240 / 480 ms, one easing curve; none under prefers-reduced-motion</td></tr>
+      <tr><th>Container</th><td>1200px, gutter 20-48px</td></tr>
+    </table>
+  </main>
+</body>
+</html>

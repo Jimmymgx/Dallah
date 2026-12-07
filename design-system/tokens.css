@@ -1,0 +1,86 @@
+/* Dallah Pharma design tokens: primitive -> semantic -> component */
+:root {
+  /* ---------- primitive ---------- */
+  --pine-950: #04301a;
+  --pine-900: #063d21;
+  --pine-800: #0a4a29;
+  --pine-700: #0f5c34;
+  --pine-300: #9db8a8;
+  --pine-200: #c9d8cf;
+  --pine-100: #e3ece6;
+  --orange-500: #f68d35;
+  --orange-600: #e07a22;
+  --orange-700: #a94f08;
+  --gold-400: #f1c50e;
+  --ink-900: #0f1a14;
+  --slate-600: #4a5650;
+  --mist-50: #f3f6f4;
+  --white: #ffffff;
+
+  /* ---------- semantic ---------- */
+  --bg: var(--white);
+  --bg-alt: var(--mist-50);
+  --bg-dark: var(--pine-900);
+  --text: var(--ink-900);
+  --text-2: var(--slate-600);
+  --text-on-dark: var(--white);
+  --text-on-dark-2: var(--pine-200);
+  --brand: var(--pine-900);
+  --accent: var(--orange-500);
+  --accent-text: var(--orange-700);   /* orange used as text on light */
+  --line: rgb(15 26 20 / 0.12);
+  --line-on-dark: rgb(255 255 255 / 0.18);
+  --focus: var(--orange-500);
+
+  /* ---------- type ---------- */
+  --font-display: "Newsreader", Georgia, "Times New Roman", "IBM Plex Sans Arabic", serif;
+  --font-body: "IBM Plex Sans", "IBM Plex Sans Arabic", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  --fs-xs: 0.8125rem;   /* 13 */
+  --fs-sm: 0.9375rem;   /* 15 */
+  --fs-md: 1.0625rem;   /* 17 body */
+  --fs-lg: 1.25rem;     /* 20 */
+  --fs-xl: 1.625rem;    /* 26 */
+  --fs-2xl: clamp(1.875rem, 1.4rem + 1.8vw, 2.75rem);   /* 30-44 */
+  --fs-3xl: clamp(2.5rem, 1.6rem + 3.4vw, 4.5rem);      /* 40-72 */
+  --fs-4xl: clamp(2.75rem, 1.5rem + 4.6vw, 5.25rem);   /* 44-84 hero */
+  --lh-tight: 1.04;
+  --lh-snug: 1.25;
+  --lh-body: 1.65;
+  --track-display: -0.022em;
+  --track-heading: -0.012em;
+  --track-mono: 0.02em;
+  --fw-display: 400;
+  --fw-heading: 450;
+
+  /* ---------- spacing (4px grid) ---------- */
+  --s-1: 4px;  --s-2: 8px;  --s-3: 12px; --s-4: 16px; --s-5: 20px;
+  --s-6: 24px; --s-8: 32px; --s-10: 40px; --s-12: 48px; --s-16: 64px;
+  --s-20: 80px; --s-24: 96px; --s-32: 128px;
+  --section-y: clamp(64px, 8vw, 120px);
+  --gutter: clamp(20px, 4vw, 48px);
+  --container: 1200px;
+  --measure: 68ch;
+
+  /* ---------- shape, depth, motion ---------- */
+  --r-sm: 4px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --shadow-1: 0 1px 2px rgb(15 26 20 / 0.06), 0 4px 12px rgb(15 26 20 / 0.06);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur-fast: 140ms;
+  --dur-base: 240ms;
+  --dur-enter: 480ms;
+
+  /* ---------- component ---------- */
+  --btn-h: 48px;
+  --btn-px: 24px;
+  --header-h: 96px;
+  --z-header: 100;
+  --z-menu: 110;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 0ms; --dur-base: 0ms; --dur-enter: 0ms; }
+}

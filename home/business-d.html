@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Our business, option D v2</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,450;6..72,500&display=swap">
+  <link rel="stylesheet" href="../design-system/tokens.css">
+  <link rel="stylesheet" href="../design-system/components.css">
+  <style>
+    .section__head { margin-bottom: var(--s-12); max-width: 760px; }
+
+    .tabs { display: grid; grid-template-columns: 4fr 8fr; gap: var(--s-6); align-items: start; }
+    .tablist { position: relative; display: grid; gap: var(--s-2); }
+    .tab-ind { position: absolute; left: 0; right: 0; top: 0; height: 64px; background: var(--pine-900); border-radius: var(--r-md); transform: translateY(var(--y, 0px)); transition: transform var(--dur-enter) var(--ease), height var(--dur-enter) var(--ease); z-index: 0; }
+    .tab { position: relative; z-index: 1; text-align: left; font: var(--fw-heading) var(--fs-xl)/1.2 var(--font-display); letter-spacing: var(--track-heading); padding: var(--s-5) var(--s-6); border: 1px solid var(--line); border-radius: var(--r-md); background: transparent; color: var(--text); cursor: pointer; min-height: 64px; display: flex; justify-content: space-between; align-items: center; gap: var(--s-4); transition: color var(--dur-base) var(--ease), border-color var(--dur-base) var(--ease); }
+    .tab:hover { border-color: var(--pine-900); }
+    .tab .num { font: 500 var(--fs-sm)/1 var(--font-mono); color: var(--text-2); transition: color var(--dur-base) var(--ease); }
+    .tab[aria-selected="true"] { color: var(--white); border-color: transparent; }
+    .tab[aria-selected="true"] .num { color: var(--accent); }
+
+    .tabpanel { background: var(--pine-900); color: var(--white); border-radius: var(--r-lg); padding: var(--s-10); display: grid; gap: var(--s-8); }
+    .tabpanel[hidden] { display: none; }
+    .tp__top { display: grid; grid-template-columns: auto 1fr; gap: var(--s-8); align-items: end; }
+    .tp__fig { font: var(--fw-display) var(--fs-3xl)/0.95 var(--font-display); letter-spacing: var(--track-display); font-variant-numeric: lining-nums tabular-nums; }
+    .tp__fig small { display: block; font: 400 var(--fs-sm)/1.4 var(--font-mono); color: var(--pine-300); letter-spacing: 0; margin-top: var(--s-3); }
+    .tp__lead { color: var(--pine-200); font-size: var(--fs-lg); line-height: 1.5; max-width: 44ch; }
+    .tp__diagram { border-block: 1px solid var(--line-on-dark); padding-block: var(--s-6); }
+    .tp__diagram svg { width: 100%; height: auto; display: block; overflow: visible; }
+    .tp__foot { display: flex; justify-content: space-between; align-items: center; gap: var(--s-6); flex-wrap: wrap; }
+    .tp__foot dl { margin: 0; display: flex; gap: var(--s-8); flex-wrap: wrap; }
+    .tp__foot dt { font: 400 var(--fs-xs)/1.3 var(--font-mono); color: var(--pine-300); }
+    .tp__foot dd { margin: 2px 0 0; font: var(--fw-heading) var(--fs-md)/1.3 var(--font-display); }
+    .go { display: inline-flex; align-items: center; gap: var(--s-2); font-weight: 500; color: var(--accent); text-decoration: none; }
+    .go svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; transition: transform var(--dur-fast) var(--ease); }
+    .go:hover svg { transform: translateX(3px); }
+
+    /* diagram vocabulary */
+    .d-line { fill: none; stroke: var(--pine-300); stroke-width: 1.5; }
+    .d-node { fill: var(--pine-900); stroke: var(--pine-300); stroke-width: 1.5; }
+    .d-dot { fill: var(--accent); }
+    .d-label { fill: var(--white); font: 400 14px/1 var(--font-body); }
+    .d-mono { fill: var(--pine-300); font: 400 12px/1 var(--font-mono); }
+    .d-hub { fill: var(--accent); }
+    .legend { list-style: none; margin: var(--s-4) 0 0; padding: 0; display: flex; gap: var(--s-6); flex-wrap: wrap; font-size: var(--fs-sm); color: var(--pine-200); }
+    .legend li { display: flex; align-items: center; gap: var(--s-2); }
+    .legend svg { width: 14px; height: 14px; flex: none; }
+
+    /* motion: runs each time a panel becomes visible */
+    .draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1000ms var(--ease) forwards; animation-delay: calc(var(--i, 0) * 110ms); }
+    .pop { opacity: 0; animation: pop 520ms var(--ease) forwards; animation-delay: calc(var(--i, 0) * 110ms + 350ms); }
+    .pulse { transform-box: fill-box; transform-origin: center; animation: pulse 3.4s ease-out 1s infinite; }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+    @keyframes pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    @keyframes pulse { from { transform: scale(1); opacity: 0.7; } to { transform: scale(3.2); opacity: 0; } }
+
+    @media (max-width: 960px) { .tabs { grid-template-columns: 1fr; } .tp__top { grid-template-columns: 1fr; gap: var(--s-4); } }
+    @media (max-width: 640px) { .tp__diagram { overflow-x: auto; -webkit-overflow-scrolling: touch; } .tp__diagram svg { min-width: 600px; } .legend { min-width: 0; } }
+    @media (max-width: 560px) { .tabpanel { padding: var(--s-6); } .tab { font-size: var(--fs-lg); padding: var(--s-4) var(--s-5); } }
+    @media (prefers-reduced-motion: reduce) {
+      .draw, .pop { animation: none; stroke-dashoffset: 0; opacity: 1; }
+      .pulse, .mover { display: none; }
+      .tab-ind { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="a" viewBox="0 0 16 16"><path d="M2 8h11M9 3.5 13.5 8 9 12.5"/></symbol></defs></svg>
+
+  <section class="section">
+    <div class="container">
+      <p class="eyebrow">Our business</p>
+      <div class="section__head"><h2 class="h2" id="t">A diversified portfolio to meet healthcare needs across the region</h2></div>
+
+      <div class="tabs" data-tabs>
+        <div class="tablist" role="tablist" aria-label="Business lines" aria-orientation="vertical">
+          <span class="tab-ind" aria-hidden="true"></span>
+          <button class="tab" role="tab" id="tab1" aria-controls="p1" aria-selected="true"><span>Pharmaceutical manufacturing</span><span class="num">01</span></button>
+          <button class="tab" role="tab" id="tab2" aria-controls="p2" aria-selected="false" tabindex="-1"><span>Distribution</span><span class="num">02</span></button>
+          <button class="tab" role="tab" id="tab3" aria-controls="p3" aria-selected="false" tabindex="-1"><span>Marketing</span><span class="num">03</span></button>
+          <button class="tab" role="tab" id="tab4" aria-controls="p4" aria-selected="false" tabindex="-1"><span>Partners</span><span class="num">04</span></button>
+        </div>
+
+        <div>
+          <!-- 1 manufacturing -->
+          <div class="tabpanel" role="tabpanel" id="p1" aria-labelledby="tab1">
+            <div class="tp__top">
+              <p class="tp__fig">SFDA-GMP<small>certified factory, Riyadh</small></p>
+              <p class="tp__lead">In-house factory producing generic medicines, nutritional supplements and cosmetics for the local market and export.</p>
+            </div>
+            <div class="tp__diagram">
+              <svg viewBox="0 0 640 170" role="img" aria-label="Production runs from formulation to production, quality control and packaging">
+                <path class="d-line draw" pathLength="1" d="M70 80H570" style="--i:0"/>
+                <circle class="mover" r="5" fill="#f68d35"><animateMotion dur="6s" repeatCount="indefinite" path="M70 80H570" begin="1.4s"/></circle>
+                <g class="pop" style="--i:1"><circle class="d-node" cx="70" cy="80" r="16"/><circle class="d-dot" cx="70" cy="80" r="4"/><text class="d-label" x="70" y="124" text-anchor="middle">Formulation</text></g>
+                <g class="pop" style="--i:2"><circle class="d-node" cx="237" cy="80" r="16"/><circle class="d-dot" cx="237" cy="80" r="4"/><text class="d-label" x="237" y="124" text-anchor="middle">Production</text></g>
+                <g class="pop" style="--i:3"><circle class="d-node" cx="403" cy="80" r="16"/><circle class="d-dot" cx="403" cy="80" r="4"/><text class="d-label" x="403" y="124" text-anchor="middle">Quality control</text></g>
+                <g class="pop" style="--i:4"><circle class="d-node" cx="570" cy="80" r="16"/><circle class="d-dot" cx="570" cy="80" r="4"/><text class="d-label" x="570" y="124" text-anchor="middle">Packaging</text></g>
+                <text class="d-mono pop" style="--i:5" x="70" y="36">From research to the pharmacy shelf</text>
+                <image class="pop" style="--i:6" href="../assets/images/Dallah-w.png" x="520" y="4" width="102" height="64"/>
+              </svg>
+            </div>
+            <div class="tp__foot"><dl><div><dt>Certification</dt><dd>SFDA-GMP</dd></div><div><dt>Location</dt><dd>Riyadh</dd></div><div><dt>Markets</dt><dd>Local and export</dd></div></dl><a class="go" href="#">See manufacturing <svg aria-hidden="true"><use href="#a"/></svg></a></div>
+          </div>
+
+          <!-- 2 distribution -->
+          <div class="tabpanel" role="tabpanel" id="p2" aria-labelledby="tab2" hidden>
+            <div class="tp__top">
+              <p class="tp__fig">Saudi Arabia<small>and the GCC</small></p>
+              <p class="tp__lead">Nationwide network serving retail pharmacies, public-sector hospitals and healthcare providers.</p>
+            </div>
+            <div class="tp__diagram">
+              <svg viewBox="0 0 640 230" role="img" aria-label="From Riyadh to retail pharmacies, public-sector hospitals, private hospitals and clinics, and institutional buyers">
+                <g class="d-line">
+                  <path class="draw" pathLength="1" d="M320 105 130 55" style="--i:1"/>
+                  <path class="draw" pathLength="1" d="M320 105 130 165" style="--i:2"/>
+                  <path class="draw" pathLength="1" d="M320 105 510 55" style="--i:3"/>
+                  <path class="draw" pathLength="1" d="M320 105 510 165" style="--i:4"/>
+                </g>
+                <circle class="d-hub pulse" cx="320" cy="105" r="30" fill="none" stroke="#f68d35" stroke-width="1.5"/>
+                <circle cx="320" cy="105" r="30" fill="#0a4a29" stroke="#f68d35" stroke-width="2"/>
+                <svg x="305" y="86" width="30" height="38" viewBox="10 0 130 211" style="overflow:hidden"><image href="../assets/images/Dallah-w.png" width="335" height="211"/></svg>
+                <text class="d-label pop" style="--i:0" x="320" y="156" text-anchor="middle" font-weight="500">Riyadh</text>
+                <g class="pop" style="--i:2"><circle class="d-node" cx="130" cy="55" r="9"/><text class="d-label" x="130" y="88" text-anchor="middle">Retail pharmacies</text></g>
+                <g class="pop" style="--i:3"><circle class="d-node" cx="130" cy="165" r="9"/><text class="d-label" x="130" y="198" text-anchor="middle">Public-sector hospitals</text></g>
+                <g class="pop" style="--i:4"><circle class="d-node" cx="510" cy="55" r="9"/><text class="d-label" x="510" y="88" text-anchor="middle">Private hospitals and clinics</text></g>
+                <g class="pop" style="--i:5"><circle class="d-node" cx="510" cy="165" r="9"/><text class="d-label" x="510" y="198" text-anchor="middle">Institutional buyers</text></g>
+              </svg>
+            </div>
+            <div class="tp__foot"><dl><div><dt>Reach</dt><dd>Saudi Arabia, GCC</dd></div><div><dt>Retail</dt><dd>Pharmacies</dd></div><div><dt>Institutions</dt><dd>Public and private hospitals</dd></div></dl><a class="go" href="#">See distribution <svg aria-hidden="true"><use href="#a"/></svg></a></div>
+          </div>
+
+          <!-- 3 marketing -->
+          <div class="tabpanel" role="tabpanel" id="p3" aria-labelledby="tab3" hidden>
+            <div class="tp__top">
+              <p class="tp__fig"><span data-count="65">65</span><small>products in market, 14 more in approval</small></p>
+              <p class="tp__lead">Own-brand products and international partners' products, marketed under the Dallah Pharma name.</p>
+            </div>
+            <div class="tp__diagram">
+              <svg viewBox="0 0 640 150" role="img" aria-label="79 dots: 45 exclusive medical products, 12 nutritional supplements, 8 cosmetic products, and 14 products in approval" data-dots></svg>
+              <ul class="legend">
+                <li><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="#c9d8cf"/></svg>45 exclusive medical products</li>
+                <li><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="#f68d35"/></svg>12 nutritional supplements</li>
+                <li><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.2" fill="none" stroke="#fff" stroke-width="1.6"/></svg>8 cosmetic products</li>
+                <li><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.2" fill="none" stroke="#9db8a8" stroke-width="1.6" stroke-dasharray="3 2.4"/></svg>14 in approval</li>
+              </ul>
+            </div>
+            <div class="tp__foot"><dl><div><dt>Channels</dt><dd>Own brand and partner brands</dd></div><div><dt>Regulator</dt><dd>SFDA</dd></div></dl><a class="go" href="#">See marketing <svg aria-hidden="true"><use href="#a"/></svg></a></div>
+          </div>
+
+          <!-- 4 partners -->
+          <div class="tabpanel" role="tabpanel" id="p4" aria-labelledby="tab4" hidden>
+            <div class="tp__top">
+              <p class="tp__fig"><span data-count="6">6</span><small>global agencies</small></p>
+              <p class="tp__lead">Agency agreements with leading global manufacturers, each in its own specialty.</p>
+            </div>
+            <div class="tp__diagram">
+              <svg viewBox="0 0 640 250" role="img" aria-label="Dallah Pharma at the centre of six agencies: B. Braun, 3M Personal Safety, SOOFT Italia, 3M Commercial, Biohealth Prodentia and JPM">
+                <g class="d-line">
+                  <path class="draw" pathLength="1" d="M320 125 205 50" style="--i:0"/>
+                  <path class="draw" pathLength="1" d="M320 125 435 50" style="--i:1"/>
+                  <path class="draw" pathLength="1" d="M320 125 530 125" style="--i:2"/>
+                  <path class="draw" pathLength="1" d="M320 125 435 200" style="--i:3"/>
+                  <path class="draw" pathLength="1" d="M320 125 205 200" style="--i:4"/>
+                  <path class="draw" pathLength="1" d="M320 125 90 125" style="--i:5"/>
+                </g>
+                <circle class="d-hub pulse" cx="320" cy="125" r="38" fill="none" stroke="#f68d35" stroke-width="1.5"/>
+                <circle cx="320" cy="125" r="38" fill="#0a4a29" stroke="#f68d35" stroke-width="2"/>
+                <svg x="299" y="99" width="42" height="52" viewBox="10 0 130 211" style="overflow:hidden"><image href="../assets/images/Dallah-w.png" width="335" height="211"/></svg>
+                <g class="pop" style="--i:1"><circle class="d-node" cx="205" cy="50" r="8"/><text class="d-label" x="205" y="28" text-anchor="middle">B. Braun</text></g>
+                <g class="pop" style="--i:2"><circle class="d-node" cx="435" cy="50" r="8"/><text class="d-label" x="435" y="28" text-anchor="middle">3M Personal Safety</text></g>
+                <g class="pop" style="--i:3"><circle class="d-node" cx="530" cy="125" r="8"/><text class="d-label" x="546" y="130" text-anchor="start">SOOFT Italia</text></g>
+                <g class="pop" style="--i:4"><circle class="d-node" cx="435" cy="200" r="8"/><text class="d-label" x="435" y="232" text-anchor="middle">3M Commercial</text></g>
+                <g class="pop" style="--i:5"><circle class="d-node" cx="205" cy="200" r="8"/><text class="d-label" x="205" y="232" text-anchor="middle">Biohealth Prodentia</text></g>
+                <g class="pop" style="--i:6"><circle class="d-node" cx="90" cy="125" r="8"/><text class="d-label" x="74" y="130" text-anchor="end">JPM</text></g>
+              </svg>
+            </div>
+            <div class="tp__foot"><dl><div><dt>Vascular</dt><dd>B. Braun</dd></div><div><dt>Eye health</dt><dd>SOOFT Italia</dd></div><div><dt>Brand-generics</dt><dd>JPM</dd></div></dl><a class="go" href="#">See partners <svg aria-hidden="true"><use href="#a"/></svg></a></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var root = document.querySelector('[data-tabs]');
+      var list = root.querySelector('.tablist');
+      var ind = root.querySelector('.tab-ind');
+      var tabs = [].slice.call(root.querySelectorAll('[role=tab]'));
+
+      /* marketing dot grid: 45 filled, 12 orange, 8 rings, 14 dashed rings (79 in all) */
+      var NS = 'http://www.w3.org/2000/svg';
+      var svg = root.querySelector('[data-dots]');
+      var cols = 20, gap = 31, r = 10, x0 = 20, y0 = 20;
+      for (var i = 0; i < 79; i++) {
+        var c = document.createElementNS(NS, 'circle');
+        c.setAttribute('cx', x0 + (i % cols) * gap); c.setAttribute('cy', y0 + Math.floor(i / cols) * gap);
+        if (i < 45) { c.setAttribute('r', r); c.setAttribute('fill', '#c9d8cf'); }
+        else if (i < 57) { c.setAttribute('r', r); c.setAttribute('fill', '#f68d35'); }
+        else if (i < 65) { c.setAttribute('r', r - 1.5); c.setAttribute('fill', 'none'); c.setAttribute('stroke', '#fff'); c.setAttribute('stroke-width', '1.6'); }
+        else { c.setAttribute('r', r - 1.5); c.setAttribute('fill', 'none'); c.setAttribute('stroke', '#9db8a8'); c.setAttribute('stroke-width', '1.6'); c.setAttribute('stroke-dasharray', '4 3'); }
+        c.setAttribute('class', 'pop'); c.style.setProperty('--i', (i * 0.12).toFixed(2));
+        svg.appendChild(c);
+      }
+
+      function count(el) {
+        var end = parseInt(el.dataset.count, 10);
+        if (reduce) { el.textContent = end; return; }
+        var t0 = null;
+        function step(t) { if (t0 === null) t0 = t; var p = Math.min((t - t0) / 1100, 1); el.textContent = Math.round(end * (1 - Math.pow(1 - p, 4))); if (p < 1) requestAnimationFrame(step); }
+        el.textContent = '0'; requestAnimationFrame(step);
+      }
+      function place(t) {
+        ind.style.height = t.offsetHeight + 'px';
+        list.style.setProperty('--y', (t.offsetTop) + 'px');
+        ind.style.setProperty('--y', t.offsetTop + 'px');
+      }
+      function select(t, first) {
+        tabs.forEach(function (x) {
+          var on = x === t;
+          x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1;
+          root.querySelector('#' + x.getAttribute('aria-controls')).hidden = !on;
+        });
+        place(t);
+        var panel = root.querySelector('#' + t.getAttribute('aria-controls'));
+        panel.querySelectorAll('[data-count]').forEach(count);
+      }
+      tabs.forEach(function (t, i) {
+        t.addEventListener('click', function () { select(t); });
+        t.addEventListener('keydown', function (e) {
+          var n = null;
+          if (e.key === 'ArrowDown' || e.key === 'ArrowRight') n = tabs[(i + 1) % tabs.length];
+          if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') n = tabs[(i - 1 + tabs.length) % tabs.length];
+          if (e.key === 'Home') n = tabs[0];
+          if (e.key === 'End') n = tabs[tabs.length - 1];
+          if (n) { e.preventDefault(); n.focus(); select(n); }
+        });
+      });
+      window.addEventListener('resize', function () { place(tabs.filter(function (x) { return x.getAttribute('aria-selected') === 'true'; })[0]); });
+      document.fonts && document.fonts.ready.then(function () { place(tabs[0]); });
+      place(tabs[0]);
+    })();
+  </script>
+</body>
+</html>

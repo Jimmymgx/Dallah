@@ -1,0 +1,55 @@
+/* Our business: tabs with drawn diagrams */
+
+    .tabs { display: grid; grid-template-columns: 4fr 8fr; gap: var(--s-6); align-items: start; }
+    .tablist { position: relative; display: grid; gap: var(--s-2); }
+    .tab-ind { position: absolute; left: 0; right: 0; top: 0; height: 64px; background: var(--pine-900); border-radius: var(--r-md); transform: translateY(var(--y, 0px)); transition: transform var(--dur-enter) var(--ease), height var(--dur-enter) var(--ease); z-index: 0; }
+    .tab { position: relative; z-index: 1; text-align: left; font: var(--fw-heading) var(--fs-xl)/1.2 var(--font-display); letter-spacing: var(--track-heading); padding: var(--s-5) var(--s-6); border: 1px solid var(--line); border-radius: var(--r-md); background: transparent; color: var(--text); cursor: pointer; min-height: 64px; display: flex; justify-content: space-between; align-items: center; gap: var(--s-4); transition: color var(--dur-base) var(--ease), border-color var(--dur-base) var(--ease); }
+    .tab:hover { border-color: var(--pine-900); }
+    .tab .num { font: 500 var(--fs-sm)/1 var(--font-mono); color: var(--text-2); transition: color var(--dur-base) var(--ease); }
+    .tab[aria-selected="true"] { color: var(--white); border-color: transparent; }
+    .tab[aria-selected="true"] .num { color: var(--accent); }
+
+    .tabpanel { background: var(--pine-900); color: var(--white); border-radius: var(--r-lg); padding: var(--s-10); display: grid; gap: var(--s-8); }
+    .tabpanel[hidden] { display: none; }
+    .tp__top { display: grid; grid-template-columns: auto 1fr; gap: var(--s-8); align-items: end; }
+    .tp__fig { font: var(--fw-display) var(--fs-3xl)/0.95 var(--font-display); letter-spacing: var(--track-display); font-variant-numeric: lining-nums tabular-nums; }
+    .tp__fig small { display: block; font: 400 var(--fs-sm)/1.4 var(--font-mono); color: var(--pine-300); letter-spacing: 0; margin-top: var(--s-3); }
+    .tp__lead { color: var(--pine-200); font-size: var(--fs-lg); line-height: 1.5; max-width: 44ch; }
+    .tp__diagram { border-block: 1px solid var(--line-on-dark); padding-block: var(--s-6); }
+    .tp__diagram svg { width: 100%; height: auto; display: block; overflow: visible; }
+    .tp__foot { display: flex; justify-content: space-between; align-items: center; gap: var(--s-6); flex-wrap: wrap; }
+    .tp__foot dl { margin: 0; display: flex; gap: var(--s-8); flex-wrap: wrap; }
+    .tp__foot dt { font: 400 var(--fs-xs)/1.3 var(--font-mono); color: var(--pine-300); }
+    .tp__foot dd { margin: 2px 0 0; font: var(--fw-heading) var(--fs-md)/1.3 var(--font-display); }
+    .go { display: inline-flex; align-items: center; gap: var(--s-2); font-weight: 500; color: var(--accent); text-decoration: none; }
+    .go svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; transition: transform var(--dur-fast) var(--ease); }
+    .go:hover svg { transform: translateX(3px); }
+
+    /* diagram vocabulary */
+    .d-line { fill: none; stroke: var(--pine-300); stroke-width: 1.5; }
+    .d-node { fill: var(--pine-900); stroke: var(--pine-300); stroke-width: 1.5; }
+    .d-dot { fill: var(--accent); }
+    .d-label { fill: var(--white); font: 400 14px/1 var(--font-body); }
+    .d-mono { fill: var(--pine-300); font: 400 12px/1 var(--font-mono); }
+    .d-hub { fill: var(--accent); }
+    .legend { list-style: none; margin: var(--s-4) 0 0; padding: 0; display: flex; gap: var(--s-6); flex-wrap: wrap; font-size: var(--fs-sm); color: var(--pine-200); }
+    .legend li { display: flex; align-items: center; gap: var(--s-2); }
+    .legend svg { width: 14px; height: 14px; flex: none; }
+
+    /* motion: runs each time a panel becomes visible */
+    .draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1000ms var(--ease) forwards; animation-delay: calc(var(--i, 0) * 110ms); }
+    .pop { opacity: 0; animation: pop 520ms var(--ease) forwards; animation-delay: calc(var(--i, 0) * 110ms + 350ms); }
+    .pulse { transform-box: fill-box; transform-origin: center; animation: pulse 3.4s ease-out 1s infinite; }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+    @keyframes pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    @keyframes pulse { from { transform: scale(1); opacity: 0.7; } to { transform: scale(3.2); opacity: 0; } }
+
+    @media (max-width: 960px) { .tabs { grid-template-columns: 1fr; } .tp__top { grid-template-columns: 1fr; gap: var(--s-4); } }
+    @media (max-width: 640px) { .tp__diagram { overflow-x: auto; -webkit-overflow-scrolling: touch; } .tp__diagram svg { min-width: 600px; } .legend { min-width: 0; } }
+    @media (max-width: 560px) { .tabpanel { padding: var(--s-6); } .tab { font-size: var(--fs-lg); padding: var(--s-4) var(--s-5); } }
+    @media (prefers-reduced-motion: reduce) {
+      .draw, .pop { animation: none; stroke-dashoffset: 0; opacity: 1; }
+      .pulse, .mover { display: none; }
+      .tab-ind { transition: none; }
+    }
+  

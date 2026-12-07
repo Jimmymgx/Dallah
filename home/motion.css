@@ -1,0 +1,71 @@
+/* =====================================================================
+   MOTION (transform + opacity only). Gated by html.js so content stays
+   visible without JavaScript, and neutralised for reduced motion.
+   ===================================================================== */
+
+/* hero entrance: headline words rise out of a mask */
+.js .hero .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.14em; margin-bottom: -0.14em; }
+.js .hero .w > span { display: inline-block; transform: translateY(110%); animation: rise 900ms var(--ease) forwards; animation-delay: calc(var(--i, 0) * 90ms + 200ms); }
+.js .hero .eyebrow, .js .hero .lead, .js .hero__actions { opacity: 0; transform: translateY(16px); animation: fade-up 700ms var(--ease) forwards; }
+.js .hero .eyebrow { animation-delay: 80ms; }
+.js .hero .lead { animation-delay: 700ms; }
+.js .hero__actions { animation-delay: 850ms; }
+.js .hero__video { transform: scale(1.08); animation: settle 2400ms var(--ease) forwards; will-change: transform; }
+@keyframes rise { to { transform: translateY(0); } }
+@keyframes fade-up { to { opacity: 1; transform: none; } }
+@keyframes settle { to { transform: scale(1); } }
+.js .hero__video.is-parallax { animation: none; transform: translate3d(0, var(--py, 0px), 0) scale(1.06); }
+
+/* scroll reveal */
+.js .reveal { opacity: 0; transform: translateY(28px); transition: opacity var(--dur-enter) var(--ease), transform var(--dur-enter) var(--ease); transition-delay: calc(var(--i, 0) * 80ms); }
+.js .reveal.is-in { opacity: 1; transform: none; }
+.js .reveal--img { opacity: 1; transform: none; clip-path: inset(10% 6% 10% 6% round 12px); transition: clip-path 900ms var(--ease); }
+.js .reveal--img img { transform: scale(1.14); transition: transform 1400ms var(--ease); }
+.js .reveal--img.is-in { clip-path: inset(0 0 0 0 round 12px); }
+.js .reveal--img.is-in img { transform: scale(1); }
+.js .reveal--img.is-in:hover img { transform: scale(1.03); transition-duration: 700ms; }
+
+/* partner marquee */
+.marquee { padding-block: var(--s-8); border-block: 1px solid var(--line); overflow: hidden; display: grid; gap: var(--s-4); }
+.marquee__label { font: 500 var(--fs-xs)/1 var(--font-mono); letter-spacing: var(--track-mono); color: var(--text-2); width: min(100% - 2 * var(--gutter), var(--container)); margin-inline: auto; }
+.marquee__viewport { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.marquee__track { list-style: none; margin: 0; padding: 0; display: flex; width: max-content; animation: scroll-x 38s linear infinite; }
+.marquee__viewport:hover .marquee__track { animation-play-state: paused; }
+.marquee__track li { font: var(--fw-display) clamp(1.75rem, 1rem + 2.4vw, 3rem)/1.2 var(--font-display); letter-spacing: var(--track-heading); color: var(--brand); padding-inline: var(--s-8); white-space: nowrap; display: flex; align-items: center; gap: var(--s-8); }
+.marquee__track li::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); flex: none; }
+@keyframes scroll-x { to { transform: translateX(-50%); } }
+
+/* business rows: a green sweep rises behind the row on hover or focus */
+.row-list__item { position: relative; isolation: isolate; }
+.row-list__item::before { content: ""; position: absolute; inset: 0 calc(-1 * var(--s-4)); background: var(--pine-900); z-index: -1; transform: scaleY(0); transform-origin: bottom; transition: transform var(--dur-base) var(--ease); border-radius: var(--r-md); }
+.row-list__item > * { transition: transform var(--dur-base) var(--ease), color var(--dur-base) var(--ease); }
+.row-list__item:hover::before, .row-list__item:focus-within::before { transform: scaleY(1); }
+.row-list__item:hover > *, .row-list__item:focus-within > * { color: var(--white); }
+.row-list__item:hover .text-2, .row-list__item:focus-within .text-2 { color: var(--pine-200); }
+.row-list__item:hover .row-list__title, .row-list__item:focus-within .row-list__title { transform: translateX(8px); }
+.row-list__item:hover .link-arrow, .row-list__item:focus-within .link-arrow { color: var(--accent); }
+.row-list__title a:hover { color: inherit; }
+
+/* news, buttons */
+.news__list li { transition: transform var(--dur-base) var(--ease); }
+.news__list li:hover { transform: translateX(8px); }
+.news__lead h3 a, .news__list h3 a { background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat; text-decoration: none; transition: background-size var(--dur-base) var(--ease); }
+.news__lead a:hover, .news__list a:hover { text-decoration: none; background-size: 100% 2px; }
+.btn--primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px -8px rgb(4 48 26 / 0.55); }
+
+/* closing band: heading eases in from the left, button from the right */
+.js .cta__inner > .reveal:first-child { transform: translateX(-32px); }
+.js .cta__inner > .reveal:last-child { transform: translateX(32px); }
+.js .cta__inner > .reveal.is-in { transform: none; }
+
+/* reduced motion: show everything, move nothing */
+@media (prefers-reduced-motion: reduce) {
+  .js .hero .w > span, .js .hero .eyebrow, .js .hero .lead, .js .hero__actions, .js .hero__video { animation: none; opacity: 1; transform: none; }
+  .js .reveal, .js .reveal--img, .js .reveal--img img { opacity: 1; transform: none; clip-path: none; transition: none; }
+  .marquee__track { animation: none; flex-wrap: wrap; width: auto; }
+  .marquee__track li[aria-hidden="true"] { display: none; }
+  .marquee__viewport { -webkit-mask-image: none; mask-image: none; }
+  .site-header.is-hidden { transform: none; }
+  .row-list__item::before { transition: none; }
+  .btn--primary:hover, .news__list li:hover { transform: none; }
+}
