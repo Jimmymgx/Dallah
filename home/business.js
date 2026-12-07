@@ -8,10 +8,9 @@
       /* marketing dot grid: 45 filled, 12 orange, 8 rings, 14 dashed rings (79 in all) */
       var NS = 'http://www.w3.org/2000/svg';
       var svg = root.querySelector('[data-dots]');
-      var cols = 20, gap = 31, r = 10, x0 = 20, y0 = 20;
+      var gap = 31, r = 10, x0 = 20, y0 = 20;
       for (var i = 0; i < 79; i++) {
         var c = document.createElementNS(NS, 'circle');
-        c.setAttribute('cx', x0 + (i % cols) * gap); c.setAttribute('cy', y0 + Math.floor(i / cols) * gap);
         if (i < 45) { c.setAttribute('r', r); c.setAttribute('fill', '#c9d8cf'); }
         else if (i < 57) { c.setAttribute('r', r); c.setAttribute('fill', '#f68d35'); }
         else if (i < 65) { c.setAttribute('r', r - 1.5); c.setAttribute('fill', 'none'); c.setAttribute('stroke', '#fff'); c.setAttribute('stroke-width', '1.6'); }
@@ -19,6 +18,18 @@
         c.setAttribute('class', 'pop'); c.style.setProperty('--i', (i * 0.12).toFixed(2));
         svg.appendChild(c);
       }
+
+      /* 20 dots per row on wide screens, 10 on phones so they stay legible */
+      var narrow = window.matchMedia('(max-width: 560px)');
+      function layoutDots() {
+        var cols = narrow.matches ? 10 : 20;
+        [].forEach.call(svg.children, function (c, i) {
+          c.setAttribute('cx', x0 + (i % cols) * gap); c.setAttribute('cy', y0 + Math.floor(i / cols) * gap);
+        });
+        svg.setAttribute('viewBox', narrow.matches ? '0 0 319 257' : '0 0 640 150');
+      }
+      narrow.addEventListener('change', layoutDots);
+      layoutDots();
 
       function count(el) {
         var end = parseInt(el.dataset.count, 10);
@@ -28,9 +39,11 @@
         el.textContent = '0'; requestAnimationFrame(step);
       }
       function place(t) {
+        ind.style.width = t.offsetWidth + 'px';
         ind.style.height = t.offsetHeight + 'px';
-        list.style.setProperty('--y', (t.offsetTop) + 'px');
+        ind.style.setProperty('--x', t.offsetLeft + 'px');
         ind.style.setProperty('--y', t.offsetTop + 'px');
+        list.setAttribute('aria-orientation', tabs[0].offsetTop === tabs[1].offsetTop ? 'horizontal' : 'vertical');
       }
       function select(t, first) {
         tabs.forEach(function (x) {
@@ -54,6 +67,6 @@
         });
       });
       window.addEventListener('resize', function () { place(tabs.filter(function (x) { return x.getAttribute('aria-selected') === 'true'; })[0]); });
-      document.fonts && document.fonts.ready.then(function () { place(tabs[0]); });
+      document.fonts && document.fonts.ready.then(function () { place(tabs.filter(function (x) { return x.getAttribute('aria-selected') === 'true'; })[0]); });
       place(tabs[0]);
     })();
